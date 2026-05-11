@@ -1,0 +1,47 @@
+# Use this compose file if building locally instead of pulling from Docker Hub
+services:
+  plextunes:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: plextunes
+    ports:
+      - "30071:3000"
+    environment:
+      - DATABASE_URL=postgresql://jukebox:jukebox@plextunes-db:5432/jukebox
+      - GENIUS_ACCESS_TOKEN=Y0N98LzES253PznN2QhiPPBZ4Tji0vzyGDxN3QzHXdgVeDABXKzBLvsJVjM2lQpy
+      - LASTFM_API_KEY=11ab9720f0da59dfe5b5298c5af329cb
+      - SPOTIFY_CLIENT_ID=45f7cee18c0e4cd0ada439733eb861df
+      - SPOTIFY_CLIENT_SECRET=2035d26add554e6d981e00d1f4f7f8e8
+    depends_on:
+      plextunes-db:
+        condition: service_healthy
+    networks:
+      - plextunes-net
+    restart: unless-stopped
+
+  plextunes-db:
+    image: postgres:15-alpine
+    container_name: plextunes-db
+    environment:
+      - POSTGRES_USER=jukebox
+      - POSTGRES_PASSWORD=jukebox
+      - POSTGRES_DB=jukebox
+    volumes:
+      - plextunes-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=jukebox psql -h localhost -U jukebox -d jukebox -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - plextunes-net
+    restart: unless-stopped
+
+volumes:
+  plextunes-pgdata:
+
+networks:
+  plextunes-net:
+    driver: bridge

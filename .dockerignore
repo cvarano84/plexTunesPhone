@@ -1,0 +1,14 @@
+node_modules
+.next
+.build
+.git
+.env
+.env.*
+*.log
+.DS_Store
+nextjs_space
+.deploy
+.abacus.donotdelete
+.project_instructions.md
+opt
+app/app

@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  homebarr:
+    image: gilligan5000/plextunes:latest
+    container_name: homebarr-tunes
+    ports:
+      - "30071:3000"
+    environment:
+      - DATABASE_URL=postgresql://jukebox:jukebox@homebarr-db:5432/jukebox
+      # Optional: Add API keys for enhanced features
+      # - GENIUS_ACCESS_TOKEN=your_genius_token_here
+      # - SPOTIFY_CLIENT_ID=your_spotify_client_id
+      # - SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
+      # - LASTFM_API_KEY=your_lastfm_key
+    depends_on:
+      homebarr-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  homebarr-db:
+    image: postgres:15-alpine
+    container_name: homebarr-db
+    environment:
+      - POSTGRES_USER=jukebox
+      - POSTGRES_PASSWORD=jukebox
+      - POSTGRES_DB=jukebox
+    volumes:
+      - homebarr-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=jukebox psql -h localhost -U jukebox -d jukebox -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
+volumes:
+  homebarr-pgdata:
